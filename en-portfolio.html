@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rui Lyu · Research</title><meta name="description" content="Rui Lyu · Hangzhou Dianzi University · Embodied AI, robotic manipulation, fast-weight memory and long-context retrieval">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="en-portfolio.html">
+<link rel="preload" as="font" type="font/woff2" href="assets/source-serif-4-latin.woff2" crossorigin>
+<link rel="alternate" hreflang="zh-CN" href="portfolio.html">
+<script>try{if(localStorage.getItem('rl-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=5ef4ffb0639d"><noscript><style>.study .example{display:none}</style></noscript>
+<style>
+  #dm-demo { container: dm / inline-size; font-variant-numeric: tabular-nums; }
+  #dm-demo :is(.dm-task,.dm-goals,.dm-goals label,.dm-count,.dm-keys) {
+    display: flex; align-items: center; gap: 8px;
+  }
+  #dm-demo .dm-task { flex-wrap: wrap; gap: 6px 14px; }
+  #dm-demo .dm-goals label {
+    padding: 6px 10px; min-height: 40px; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+  }
+  #dm-demo .dm-goals input { margin: 0; accent-color: var(--accent); }
+  #dm-demo .dm-goals label:is(:hover,:has(:checked)) { color: var(--accent); border-color: currentColor; }
+  #dm-demo .dm-goals label:has(:checked) { font-weight: 600; }
+  #dm-demo .dm-progress, #dm-demo .dm-board {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px;
+  }
+  #dm-demo .dm-progress { margin: 14px 0; }
+  #dm-demo .dm-count button { padding: 0; width: 40px; font-size: 18px; }
+  #dm-demo .dm-count output { font-weight: 600; text-align: center; min-width: 1.2em; }
+  #dm-demo .dm-trace { display: grid; grid-template-columns: repeat(8,1fr); gap: clamp(4px,1cqw,8px); }
+  #dm-demo .dm-trace span {
+    display: grid; place-items: center; color: var(--muted); height: 34px;
+    border-bottom: 3px solid var(--line); border-radius: 4px;
+  }
+  #dm-demo .dm-trace .done {
+    color: var(--accent); background: var(--paper); border-color: currentColor; font-weight: 600;
+  }
+  #dm-demo .dm-keys button { box-shadow: 0 3px 0 var(--line); margin-bottom: 3px; }
+  #dm-demo .dm-keys button:is(:active,[aria-pressed="true"]) {
+    transform: translateY(2px); box-shadow: 0 1px 0 var(--accent);
+  }
+  #dm-demo button:disabled { opacity: .5; cursor: default; }
+  #dm-demo .dm-board .feedback { margin: 0; }
+  @container dm (max-width: 530px) {
+    #dm-demo .dm-progress, #dm-demo .dm-board { grid-template-columns: 1fr; gap: 10px; }
+    #dm-demo .dm-count #dm-label { margin-right: auto; }
+    #dm-demo .dm-keys button { flex: 1; padding-inline: 4px; }
+  }
+  @container dm (max-width: 370px) {
+    #dm-demo .dm-goals { width: 100%; flex-wrap: wrap; }
+    #dm-demo .dm-goals label { flex: 1; gap: 5px; padding-inline: 4px; justify-content: center; }
+  }
+</style>
+<style>
+  #memory-demo { container: memory / inline-size; font-variant-numeric: tabular-nums; }
+  #memory-demo .memory-settings {
+    display: grid; grid-template-columns: auto 1fr 3em; align-items: center; gap: 12px;
+    margin: 12px 0;
+  }
+  #memory-demo input { min-width: 0; width: 100%; height: 36px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+  #memory-demo output { text-align: right; font-weight: 600; color: var(--accent); }
+  #memory-demo .memory-values {
+    display: grid; grid-template-columns: auto 1fr 3em; gap: 11px 14px; align-items: center;
+    padding: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper);
+  }
+  #memory-demo .meter {
+    position: relative; display: flex; height: 14px; background: var(--soft); border-radius: 3px; overflow: hidden;
+  }
+  #memory-demo .meter::after {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(to right,transparent 0 calc(10% - 2px),var(--paper) calc(10% - 2px) 10%);
+  }
+  #memory-demo .progress-value { background: var(--accent); }
+  #memory-demo .goal-value { width: 80%; background: var(--accent); }
+  #memory-demo .drift { background: #e18d45; }
+  #memory-demo .memory-values strong { text-align: right; color: var(--ink); }
+  #memory-demo .memory-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #memory-demo .feedback { flex: 1 1 210px; margin: 0 0 0 4px; }
+  @container memory (max-width: 490px) {
+    #memory-demo .memory-settings { grid-template-columns: 1fr auto; gap: 0 10px; }
+    #memory-demo label { grid-column: 1 / -1; }
+    #memory-demo .memory-values { gap: 12px 8px; padding: 10px; }
+    #memory-demo .memory-actions button { flex: 1 1 auto; padding-inline: 8px; }
+    #memory-demo .feedback { flex-basis: 100%; margin: 2px 0 0; }
+  }
+</style>
+<style>
+  #retrieval-demo { font-variant-numeric: tabular-nums; }
+  #retrieval-demo .lookup-bar, #retrieval-demo .lookup-length, #retrieval-demo .lookup-answers {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  #retrieval-demo .lookup-bar { justify-content: space-between; }
+  #retrieval-demo .lookup-options { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
+  #retrieval-demo .lookup-format { display: flex; align-items: center; gap: 5px; cursor: pointer; min-height: 38px; }
+  #retrieval-demo .lookup-format input { margin: 0; accent-color: var(--accent); }
+  #retrieval-demo:has(.lookup-format input:checked) .lookup-list {
+    grid-template-columns: repeat(auto-fit,minmax(9em,1fr));
+  }
+  #retrieval-demo:has(.lookup-format input:checked) .lookup-answers {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(6.5em,1fr));
+  }
+  #retrieval-demo:has(.lookup-format input:checked) .lookup-answers button { max-width: none; width: 100%; }
+  #lookup-question { color: var(--ink); font-size: 1.08em; font-weight: 500; }
+  #retrieval-demo .lookup-target { color: var(--accent); }
+  #retrieval-demo .lookup-length { color: var(--muted); gap: 4px; }
+  #lookup-length-label { margin-right: 5px; }
+  #retrieval-demo .lookup-length label { position: relative; cursor: pointer; }
+  #retrieval-demo .lookup-length input {
+    position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  }
+  #retrieval-demo .lookup-length label span {
+    display: grid; place-items: center; min-width: 40px; min-height: 38px;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 5px;
+  }
+  #retrieval-demo .lookup-length input:hover + span { border-color: var(--accent); }
+  #retrieval-demo .lookup-length input:checked + span {
+    background: var(--accent); color: var(--paper); border-color: var(--accent); font-weight: 600;
+  }
+  #retrieval-demo .lookup-length input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #retrieval-demo .lookup-list {
+    position: relative; display: grid; grid-template-columns: repeat(auto-fit,minmax(5.9em,1fr));
+    gap: 3px; list-style: none; margin: 12px 0; padding: 8px; border: 1px solid var(--line);
+    border-radius: 6px; background: var(--paper); max-height: 15em; overflow-y: auto;
+  }
+  #retrieval-demo .lookup-list li {
+    display: flex; justify-content: center; gap: .55em; align-items: center; min-height: 2em;
+    border-radius: 4px; color: var(--ink); font-family: ui-monospace, monospace;
+  }
+  #retrieval-demo .lookup-list li span { color: var(--muted); }
+  #retrieval-demo .lookup-list .found { color: var(--paper); background: var(--accent); font-weight: 600; }
+  #retrieval-demo .lookup-list .found span { color: inherit; }
+  #retrieval-demo .lookup-answers [data-code] { flex: 1 1 3.5em; max-width: 7em; padding-inline: 6px; }
+  #retrieval-demo .lookup-answers .lookup-reset { margin-left: auto; padding-inline: 10px; color: var(--accent); }
+  #retrieval-demo .feedback:empty { display: none; }
+</style><script src="assets/site.js?v=7ed9b92a8063" defer></script></head>
+<body class="page-portfolio"><a href="#main" class="skip">Skip to content</a>
+<header class="mast" id="top"><div class="wrap bar">
+<a class="brand" href="index.html" aria-label="LR · Home"><img src="assets/mark.svg" width="32" height="32" alt=""> LR</a>
+<nav id="nav" aria-label="Main navigation"><a href="index.html" >Home</a><a href="en-portfolio.html" aria-current="page">Research</a><a href="en-cv.html" >Experience</a></nav>
+<div class="actions">
+<a class="language" href="portfolio.html" hreflang="zh-CN" aria-label="切换到中文"><svg class="icon globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.5 12h19"/></svg>中</a>
+<button class="theme" aria-label="Dark mode" aria-pressed="false"><svg class="icon moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13.4a9.3 9.3 0 0 1-10.5-10.5A9.3 9.3 0 1 0 21 13.4Z"/></svg><svg class="icon sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle menu"><svg class="icon menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="icon x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div></div></header>
+<div class="wrap layout"><aside aria-label="Profile"><div class="identity">
+<a href="index.html" class="portrait" aria-label="Rui Lyu · Home"><img src="assets/rui-lyu-illustration.png" width="150" height="210" alt="Illustrated portrait of Rui Lyu"></a>
+<div class="info"><div class="byline">Rui Lyu <span>吕睿</span></div>
+<p class="role">Master’s student<br><span>Computer Science and Technology</span></p></div>
+<div class="affil">
+<div><svg class="icon campus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 8 10-5 10 5H2Zm1 12h18M5 10v7m5-7v7m4-7v7m5-7v7M2 22h20"/></svg>Hangzhou Dianzi University</div>
+<div><svg class="icon pin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Hangzhou, China</div></div>
+<div class="contact"><a class="sidebar-cv" href="en-cv.html"><svg class="icon cv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5"/></svg>View experience<svg class="icon right" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></div></aside>
+<main id="main"><h1 class="section-head">Research</h1>
+<section class="study" id="robot-memory" aria-labelledby="robot-memory-question">
+<a class="research-topic" href="#robot-memory">Memory and decision-making in robotic manipulation<svg class="icon link" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-3.5-2.5 2-2a4.25 4.25 0 1 1 6 6l-2 2m-11-1-2 2a4.25 4.25 0 1 0 6 6l2-2"/></svg></a>
+<h2 id="robot-memory-question">How does a robot decide whether to repeat an action or move on to the next step?</h2>
+<p>A robot has just pressed the left button for the seventh time. If the instruction was “press left seven times, then press the center button once,” it should switch now. Change “seven” to “eight” and the robot should press left again, even though it sees the same scene and has taken exactly the same actions.</p>
+<p>If we can read the goal and the current count from a vision–language–action (VLA) model’s memory, does it actually use both to choose its next action? When the instruction changes, does the model adapt to the number of presses remaining or tend to switch after a fixed number of repetitions?</p>
+<div class="example" role="group" aria-label="Choose the robot’s next action">
+<div id="dm-demo" class="demo">
+  <div class="dm-task">
+    <div class="dm-goals" role="radiogroup" aria-labelledby="dm-goal">
+      <span id="dm-goal"><span lang="zh">目标</span><span lang="en">Goal</span></span>
+      <label>
+        <input type="radio" name="dm-target" value="7" autocomplete="off">
+        <span lang="zh">左键 7 次</span><span lang="en">Left × 7</span>
+      </label>
+      <label>
+        <input type="radio" name="dm-target" value="8" autocomplete="off" checked>
+        <span lang="zh">左键 8 次</span><span lang="en">Left × 8</span>
+      </label>
+    </div>
+    <span><span aria-hidden="true">→</span>
+      <span lang="zh">再按中键 1 次</span><span lang="en">Then center × 1</span>
+    </span>
+  </div>
+  <div class="dm-progress">
+    <div class="dm-count" role="group" aria-labelledby="dm-label">
+      <span id="dm-label"><span lang="zh">左键已按次数</span><span lang="en">Left presses</span></span>
+      <button type="button" data-dm-step="-1">−</button>
+      <output aria-labelledby="dm-label">7</output>
+      <button type="button" data-dm-step="1">+</button>
+    </div>
+    <div class="dm-trace" aria-hidden="true">
+      <span>1</span><span>2</span><span>3</span><span>4</span>
+      <span>5</span><span>6</span><span>7</span><span>8</span>
+    </div>
+  </div>
+  <div class="dm-board">
+    <div class="dm-keys">
+      <button type="button" data-dm-key="left" aria-pressed="false">
+        <span lang="zh">按左键</span><span lang="en">Press left</span>
+      </button>
+      <button type="button" data-dm-key="center" aria-pressed="false">
+        <span lang="zh">按中键</span><span lang="en">Press center</span>
+      </button>
+    </div>
+    <p class="feedback" role="status" aria-atomic="true"></p>
+  </div>
+</div>
+</div>
+<script>
+  (() => {
+    const demo = document.getElementById('dm-demo');
+    const language = (zh, en) => document.documentElement.lang === 'en' ? en : zh;
+    const count = demo.querySelector('output');
+    const trace = demo.querySelectorAll('.dm-trace span');
+    const keys = demo.querySelectorAll('[data-dm-key]');
+    const steps = demo.querySelectorAll('[data-dm-step]');
+    const feedback = demo.querySelector('.feedback');
+    let done = Number(count.value);
+
+    function render(key) {
+      const remaining = Number(demo.querySelector('input:checked').value) - done;
+      count.value = done;
+      trace.forEach((cell, i) => cell.classList.toggle('done', i < done));
+      steps.forEach(button => {
+        const next = done + Number(button.dataset.dmStep);
+        button.disabled = next < 6 || next > 8;
+      });
+      keys.forEach(button => {
+        button.disabled = remaining < 0;
+        button.setAttribute('aria-pressed', String(button.dataset.dmKey === key));
+      });
+      if (remaining < 0) {
+        feedback.textContent = language('左键已多按了一次。请减少已按次数或改选目标。', 'One press over the goal. Reduce the count or change the goal.');
+      } else if (!key) {
+        feedback.textContent = language('下一步该按哪个键？', 'Which button comes next?');
+      } else if (remaining === 0) {
+        feedback.textContent = key === 'center'
+          ? language('选对了。左键已按够，该换中键了。', 'Correct. The goal is met. Switch to center.')
+          : language('这样会多按一次。该换中键了。', 'One press too many. Switch to center.');
+      } else {
+        const verdict = key === 'left' ? language('选对了。', 'Correct. ') : language('切换早了。', 'Too early. ');
+        feedback.textContent = verdict + language(`还要按 ${remaining} 次左键。`, remaining === 1 ? 'One more left press to go.' : 'Two more left presses to go.');
+      }
+    }
+
+    steps.forEach(button => {
+      const step = Number(button.dataset.dmStep);
+      button.setAttribute('aria-label', step < 0
+        ? language('减少已按次数', 'Decrease left press count')
+        : language('增加已按次数', 'Increase left press count'));
+      button.addEventListener('click', () => {
+        done += step;
+        render();
+      });
+    });
+    demo.querySelectorAll('input').forEach(input => input.addEventListener('change', () => render()));
+    keys.forEach(button => button.addEventListener('click', () => render(button.dataset.dmKey)));
+    render();
+  })();
+</script>
+
+</section>
+<section class="study" id="associative-memory" aria-labelledby="associative-memory-question">
+<a class="research-topic" href="#associative-memory">Retention and updates in fast-weight memory<svg class="icon link" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-3.5-2.5 2-2a4.25 4.25 0 1 1 6 6l-2 2m-11-1-2 2a4.25 4.25 0 1 0 6 6l2-2"/></svg></a>
+<h2 id="associative-memory-question">How can a model update one memory without disturbing others it still needs?</h2>
+<p>Suppose a robot needs to press a button eight times and has done so six times. One more press should change the count from six to seven while leaving the goal at eight. To work out how many presses remain, the robot needs to read both values together but update only one.</p>
+<p>When several associations share a fixed-size matrix of fast weights, can a model learn which ones to update together and which to preserve independently? As the keys used to retrieve the goal and the count become more similar, how much do repeated updates to the count distort the goal the model reads back?</p>
+<div class="example" role="group" aria-label="Update progress and check the goal">
+<div id="memory-demo" class="demo">
+  <p>
+    <span lang="zh">目标是按 8 次左键。从第 6 次开始，每多按一次，目标读数会变吗？</span>
+    <span lang="en">Start at six left presses with a goal of eight. Does the stored goal change after each press?</span>
+  </p>
+  <div class="memory-settings">
+    <label for="memory-similarity">
+      <span lang="zh">目标和进度的检索键相似度</span><span lang="en">Similarity of goal and progress keys</span>
+    </label>
+    <input type="range" id="memory-similarity" min="0" max="0.9" value="0.5" step="0.05" autocomplete="off">
+    <output for="memory-similarity">0.50</output>
+  </div>
+  <div class="memory-values">
+    <span><span lang="zh">已按次数</span><span lang="en">Progress</span></span>
+    <span class="meter" aria-hidden="true"><span class="progress-value"></span></span>
+    <strong class="progress-count">6</strong>
+    <span><span lang="zh">目标读数</span><span lang="en">Goal readout</span></span>
+    <span class="meter" aria-hidden="true"><span class="goal-value"></span><span class="drift"></span></span>
+    <strong class="goal-count">8.00</strong>
+  </div>
+  <div class="memory-actions">
+    <button type="button" class="press"><span lang="zh">按一次左键</span><span lang="en">Press left once</span></button>
+    <button type="button" class="reset"><span lang="zh">重置</span><span lang="en">Reset</span></button>
+    <p class="feedback" role="status" aria-atomic="true"></p>
+  </div>
+  <p class="demo-note">
+    <span lang="zh">简化示例中，每次写入让进度增加 1，目标读数则增加两个检索键的相似度。把相似度调到 0 试试。</span>
+    <span lang="en">In this example, each press adds 1 to progress and the key similarity to the goal readout. Try setting similarity to zero.</span>
+  </p>
+</div>
+</div>
+<script>
+  (() => {
+    const demo = document.getElementById('memory-demo');
+    const slider = demo.querySelector('input');
+    const press = demo.querySelector('.press');
+    const reset = demo.querySelector('.reset');
+    const feedback = demo.querySelector('.feedback');
+    const zh = document.documentElement.lang.startsWith('zh');
+    let presses = 0;
+
+    function render() {
+      // A unit step along the progress key shifts the other readout by their dot product.
+      const similarity = Number(slider.value);
+      const drift = presses * similarity;
+      demo.querySelector('output').value = similarity.toFixed(2);
+      demo.querySelector('.progress-count').textContent = 6 + presses;
+      demo.querySelector('.progress-value').style.width = (6 + presses) * 10 + '%';
+      demo.querySelector('.goal-count').textContent = (8 + drift).toFixed(2);
+      demo.querySelector('.drift').style.width = drift * 10 + '%';
+      press.disabled = presses >= 2;
+      reset.disabled = presses === 0 && similarity === 0.5;
+      if (!presses) {
+        feedback.textContent = zh ? '目标应保持在 8。' : 'The goal should stay at 8.';
+      } else {
+        const delta = drift.toFixed(2);
+        const changed = zh ? '目标读数偏高了 ' + delta + '。' : 'The goal reads ' + delta + ' too high.';
+        const stable = zh ? '目标读数仍为 8。' : 'The goal still reads 8.';
+        feedback.textContent = (zh ? '已按 ' + (6 + presses) + ' 次，' : (6 + presses) + ' presses. ') + (drift ? changed : stable);
+      }
+    }
+
+    slider.addEventListener('input', render);
+    press.addEventListener('click', () => { presses += 1; render(); });
+    reset.addEventListener('click', () => { presses = 0; slider.value = slider.defaultValue; render(); });
+    render();
+  })();
+</script>
+
+</section>
+<section class="study" id="long-context" aria-labelledby="long-context-question">
+<a class="research-topic" href="#long-context">Retrieval in long contexts<svg class="icon link" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 6-6m-3.5-2.5 2-2a4.25 4.25 0 1 1 6 6l-2 2m-11-1-2 2a4.25 4.25 0 1 0 6 6l2-2"/></svg></a>
+<h2 id="long-context-question">If a model can complete a long passage, can it also recall a specific detail from it?</h2>
+<p>Imagine a log that begins with “Station A3 has code 581.” After reading many more entries, a model might pick up the pattern and write a plausible next entry. To answer a question about A3’s code, it has to associate 581 with the right station and reproduce every digit exactly.</p>
+<p>I want to separate the effects of text length and content on retrieval. As more text separates the record from the question, does the gap in accuracy between short numbers and long codes widen? At the same distance, can the model still recover the exact code when natural prose replaces repetitive text?</p>
+<div class="example" role="group" aria-label="Find a code in a list of records">
+<div id="retrieval-demo" class="demo">
+  <div class="lookup-bar">
+    <p id="lookup-question" aria-live="polite" aria-atomic="true">
+      <span lang="zh">站点 <strong class="lookup-target"></strong> 的编号是多少？</span>
+      <span lang="en">What is the code for station <strong class="lookup-target"></strong>?</span>
+    </p>
+    <div class="lookup-options">
+      <div class="lookup-length" role="radiogroup" aria-labelledby="lookup-length-label">
+        <span id="lookup-length-label"><span lang="zh">记录数</span><span lang="en">Records</span></span>
+        <label><input type="radio" name="lookup-length" value="8" autocomplete="off" checked><span>8</span></label>
+        <label><input type="radio" name="lookup-length" value="24" autocomplete="off"><span>24</span></label>
+        <label><input type="radio" name="lookup-length" value="48" autocomplete="off"><span>48</span></label>
+      </div>
+      <label class="lookup-format">
+        <input type="checkbox" autocomplete="off">
+        <span lang="zh">长编号</span><span lang="en">Long codes</span>
+      </label>
+    </div>
+  </div>
+  <ul class="lookup-list" tabindex="0"></ul>
+  <div class="lookup-answers" role="group" aria-labelledby="lookup-question">
+    <button type="button" data-code></button>
+    <button type="button" data-code></button>
+    <button type="button" data-code></button>
+    <button type="button" class="lookup-reset">
+      <span lang="zh">换一组</span><span lang="en">New set</span>
+    </button>
+  </div>
+  <p class="feedback" role="status" aria-atomic="true"></p>
+</div>
+</div>
+<script>
+  (() => {
+    const demo = document.getElementById('retrieval-demo');
+    const list = demo.querySelector('.lookup-list');
+    const answers = [...demo.querySelectorAll('[data-code]')];
+    const feedback = demo.querySelector('.feedback');
+    const zh = document.documentElement.lang.startsWith('zh');
+    list.setAttribute('aria-label', zh ? '站点与编号' : 'Stations and codes');
+    const longCodes = demo.querySelector('.lookup-format input');
+    let records, target, choices;
+
+    function code(record) {
+      return longCodes.checked ? record.long : record.short;
+    }
+
+    function shuffle(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function newSet() {
+      const count = Number(demo.querySelector('.lookup-length input:checked').value);
+      const stations = shuffle(Array.from({length: 48}, (_, i) =>
+        'ABCDEF'[Math.floor(i / 8)] + (1 + i % 8)));
+      const codes = shuffle(Array.from({length: 900}, (_, i) => i + 100));
+      const pair = () => 10 + Math.floor(Math.random() * 90);
+      records = stations.slice(0, count).map((station, i) => ({
+        station, short: String(codes[i]), long: [pair(), codes[i], pair()].join('-')
+      }));
+      choices = shuffle([...records]).slice(0, answers.length);
+      target = choices[Math.floor(Math.random() * choices.length)];
+      render();
+    }
+
+    function render() {
+      demo.querySelectorAll('.lookup-target').forEach(el => { el.textContent = target.station; });
+      list.replaceChildren(...records.map(record => {
+        const row = document.createElement('li');
+        const key = document.createElement('span');
+        key.textContent = record.station;
+        row.append(key, ' ' + code(record));
+        return row;
+      }));
+      list.scrollTop = 0;
+      answers.forEach((button, i) => {
+        button.textContent = code(choices[i]);
+        button.setAttribute('aria-pressed', 'false');
+      });
+      feedback.textContent = '';
+    }
+
+    function check(button) {
+      const selected = choices[answers.indexOf(button)];
+      answers.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      const row = list.children[records.indexOf(target)];
+      row.classList.add('found');
+      list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+      const verdict = selected === target
+        ? (zh ? '找对了。' : 'Correct. ')
+        : (zh ? `${code(selected)} 对应站点 ${selected.station}。` : `${code(selected)} belongs to ${selected.station}. `);
+      feedback.textContent = verdict + (zh ? `站点 ${target.station} 的编号是 ${code(target)}。`
+        : `The code for ${target.station} is ${code(target)}.`);
+    }
+
+    answers.forEach(button => button.addEventListener('click', () => check(button)));
+    demo.querySelectorAll('.lookup-length input').forEach(input => input.addEventListener('change', newSet));
+    longCodes.addEventListener('change', render);
+    demo.querySelector('.lookup-reset').addEventListener('click', newSet);
+    newSet();
+  })();
+</script>
+
+</section></main></div>
+<footer><div class="wrap foot"><span>© 2026 Rui Lyu</span><a href="#top">Back to top<svg class="icon arrowup" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div></footer>
+</body></html>
